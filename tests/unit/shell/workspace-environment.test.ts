@@ -17,6 +17,7 @@ describe('GnomeWorkspaceEnvironment', () => {
                 get_current_monitor: () => 1,
                 get_n_monitors: () => 2,
                 get_primary_monitor: () => 0,
+                get_tab_list: () => [window],
             },
             {
                 get_active_workspace_index: () => 0,
@@ -25,6 +26,7 @@ describe('GnomeWorkspaceEnvironment', () => {
                     list_windows: () => (index === 0 ? [window] : []),
                 }),
             },
+            0,
             0
         );
 

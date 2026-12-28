@@ -640,6 +640,58 @@ export async function run(): Promise<void> {
         'cancelled swipe target took the switch away from the secondary monitor'
     );
 
+    // Mutter puts every window it moves at the front of the destination's most-recently-used
+    // list. Desktop Icons NG focuses the head of that list after each switch, so moving the
+    // inactive monitor's windows in the wrong order raises one the user did not touch last.
+    // New windows open on the monitor under the pointer, the secondary one here.
+    const olderWindow = await createWindow();
+    const recentWindow = await createWindow();
+    await waitUntil(
+        () =>
+            olderWindow.get_monitor() === 1 &&
+            recentWindow.get_monitor() === 1 &&
+            workspaceOf(olderWindow) === workspaceOf(recentWindow),
+        'recency windows did not share a secondary workspace'
+    );
+    // Focus the window list_windows() reports first, the order the moves used to follow.
+    const [listedFirst, listedSecond] = recentWindow
+        .get_workspace()
+        .list_windows()
+        .filter(window => window === olderWindow || window === recentWindow);
+    assert(
+        listedFirst !== undefined && listedSecond !== undefined,
+        'recency windows are missing from their workspace'
+    );
+    listedFirst.activate(shellGlobal.get_current_time());
+    await waitUntil(() => listedFirst.has_focus(), 'recency window did not receive focus');
+    // The windows sit on the last workspace, which a switch to the right does not leave.
+    const recencyWorkspace = workspaceOf(listedFirst);
+    pointer.notify_absolute_motion(
+        Clutter.get_current_event_time() * 1000,
+        primaryMonitor.x + primaryMonitor.width / 2,
+        primaryMonitor.y + primaryMonitor.height / 2
+    );
+    await waitUntil(
+        () => shellGlobal.display.get_current_monitor() === 0,
+        'pointer did not select primary monitor for the recency switch'
+    );
+    sendWorkspaceShortcut(keyboard, Clutter.KEY_Left);
+    await waitUntil(
+        () =>
+            workspaceOf(listedFirst) === recencyWorkspace - 1 &&
+            workspaceOf(listedSecond) === recencyWorkspace - 1 &&
+            animationController._switchData === null,
+        'primary shortcut did not carry the recency windows along'
+    );
+    const recency = shellGlobal.display.get_tab_list(
+        Meta.TabList.NORMAL_ALL,
+        shellGlobal.workspace_manager.get_active_workspace()
+    );
+    assert(
+        recency.indexOf(listedFirst) < recency.indexOf(listedSecond),
+        "compensation reordered the inactive monitor's most recently used windows"
+    );
+
     await Scripting.waitLeisure();
     await Scripting.destroyTestWindows();
     print(
