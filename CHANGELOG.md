@@ -7,12 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-12-28
+
 ### Added
 
 - Upload each release archive to extensions.gnome.org from the release workflow
   when the `EGO_USERNAME` and `EGO_PASSWORD` secrets are set.
 - Upload an existing release to extensions.gnome.org on demand with the
   `publish` workflow.
+
+### Fixed
+
+- Keep the most recently used order of windows on monitors that a workspace
+  switch leaves in place, so the switch no longer focuses and raises a window
+  the user did not touch last.
 
 ## [0.1.2] - 2026-11-02
 
@@ -74,6 +82,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   window previews after transitions.
 - Limit primary-monitor workspace animation to the primary monitor.
 
-[Unreleased]: https://github.com/Armontex/GIWS/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/Armontex/GIWS/compare/v0.1.3...HEAD
+[0.1.3]: https://github.com/Armontex/GIWS/compare/v0.1.2...v0.1.3
+[0.1.2]: https://github.com/Armontex/GIWS/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/Armontex/GIWS/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/Armontex/GIWS/releases/tag/v0.1.0

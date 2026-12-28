@@ -38,9 +38,23 @@ describe('getWindowPlacements', () => {
         const dialog = shellWindow({type: 3});
         const provider = workspaces([normal, sticky, dialog], [normal]);
 
-        expect(getWindowPlacements(provider, normalWindowType)).toEqual([
+        expect(getWindowPlacements(provider, normalWindowType, () => [])).toEqual([
             {id: normal, monitor: 1, workspace: 0},
         ]);
+    });
+
+    test('lists each workspace the most recently used first', () => {
+        const older = shellWindow();
+        const recent = shellWindow();
+        const untracked = shellWindow();
+        const elsewhere = shellWindow();
+        const provider = workspaces([untracked, older, recent]);
+
+        expect(
+            getWindowPlacements(provider, normalWindowType, () => [elsewhere, recent, older]).map(
+                placement => placement.id
+            )
+        ).toEqual([recent, older, untracked]);
     });
 });
 
@@ -58,5 +72,18 @@ describe('applyWindowMoves', () => {
 
         expect(firstMove.mock.calls).toEqual([[3, false]]);
         expect(secondMove.mock.calls).toEqual([[0, false]]);
+    });
+
+    test('moves the most recently used window last so it heads its new workspace', () => {
+        const moved: string[] = [];
+        const recent = {...shellWindow(), change_workspace_by_index: () => moved.push('recent')};
+        const older = {...shellWindow(), change_workspace_by_index: () => moved.push('older')};
+
+        applyWindowMoves([
+            {id: recent, workspace: 1},
+            {id: older, workspace: 1},
+        ]);
+
+        expect(moved).toEqual(['older', 'recent']);
     });
 });

@@ -106,7 +106,8 @@ export default class GiwsExtension extends Extension {
             const environment = new GnomeWorkspaceEnvironment(
                 shellGlobal.display,
                 shellGlobal.workspace_manager,
-                Meta.WindowType.NORMAL
+                Meta.WindowType.NORMAL,
+                Meta.TabList.NORMAL_ALL
             );
             const windowManager = Main.wm as unknown as NativeWorkspaceWindowManager;
             const nativeHandler: WorkspaceKeyHandler = (display, window, event, binding) => {
